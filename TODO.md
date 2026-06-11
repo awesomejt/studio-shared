@@ -8,12 +8,14 @@
 ## Phase 1 — studio-core extraction (from course-management/api-service)
 - [x] `enums.py` — canonical asset types/states, instructor shape, org-key rule (production-status intentionally excluded — see MEMORY)
 - [x] `orgs.py` — Organization factory + request scoping (header→query→default, from utils.py)
-- [ ] `audit.py` — AuditEvent factory + recorder + namespace (from routes_audit.py, domain.py)
-- [ ] `todos.py` — model + namespace factories with pluggable FK target (from routes_todos.py)
-- [ ] `settings.py` (from routes_settings.py)
-- [ ] `observability.py` — healthz/metrics/JSON logging (from routes_health.py, app.py)
-- [ ] `app_factory.py` — create_studio_app
-- [ ] Fixture-app pytest suite against Postgres; tag `python-core-v0.1.0`
+- [x] `audit.py` — AuditEvent factory, make_recorder, make_namespace (from routes_audit.py, domain.py)
+- [x] `todos.py` — TodoItem factory + make_namespace with pluggable FK target + lookup_parent callback (from routes_todos.py)
+- [x] `settings.py` — Setting factory, seed_defaults, make_namespace (from routes_settings.py)
+- [x] `observability.py` — JSON logging, /healthz, /metrics (graceful if prometheus_client absent)
+- [x] `app_factory.py` — create_studio_app + read_config
+- [x] compose.yaml (v2) + Dockerfile.test — Postgres for local dev + integration-test profile
+- [x] Integration test scaffold (tests/integration/) — skip when DATABASE_URL unset
+- [ ] Run integration tests against Postgres + verify JSONB parity; tag `python-core-v0.1.0`
 
 ## Phase 2 — Todoist engine extraction
 - [ ] `todoist/client.py` (near-verbatim from todoist_client.py)

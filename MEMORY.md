@@ -37,10 +37,16 @@ session start (per AGENTS.md).
 - **2026-06-11 — Build is local-only for now.** GitHub owner + `studio` name deferred;
   consumers will pin studio-core by local path (`[tool.uv.sources]`) until the repos are
   pushed, then switch to git-tag pins. Scaffolding keeps `<owner>` placeholders.
-- **2026-06-11 — Phase 0/1 started.** `studio-core` scaffolded (uv, src layout, ruff,
-  pytest, CI python job); `enums.py` + `orgs.py` implemented and tested (25 tests, offline
-  SQLite). flask-restx/alembic/prometheus deps deferred until their modules land so the
-  Python-3.14 install stays minimal. flask-restx-on-3.14 risk still unverified.
+- **2026-06-11 — Phase 0/1 complete.** All core subsystem modules implemented and tested:
+  `enums`, `orgs`, `audit`, `todos`, `settings`, `observability`, `app_factory`. 62 unit
+  tests pass offline (SQLite in-memory). compose.yaml (v2, no `version:` key) +
+  Dockerfile.test + integration test scaffold; tests skip when DATABASE_URL unset.
+  flask-restx 1.3.2 confirmed compatible with Python 3.14.
+- **2026-06-11 — fields.Raw + validate=True is broken in flask-restx 1.3.** settings PUT
+  uses `@ns.expect(model)` without validate=True; handler validates `"value" in data`
+  manually. Typed fields (Integer, String) with validate=True work fine (used in todos).
+- **2026-06-11 — compose.yaml, not docker-compose.yaml.** All repos use `compose.yaml`
+  (Docker Compose v2, no `version:` key). Same pattern carries to all app repos.
 
 ## Operator context
 

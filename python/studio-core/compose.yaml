@@ -1,0 +1,41 @@
+# studio-core compose — Postgres for local test runs and CI.
+#
+# Default (dev):
+#   docker compose up -d postgres
+#   DATABASE_URL=postgresql://studio:studio@localhost:5435/studio_core_test \
+#       uv run pytest tests/integration/ -v
+#
+# Fully isolated integration test run:
+#   docker compose --profile test run --rm integration-tests
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio_core_test
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d studio_core_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  integration-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      DATABASE_URL: postgresql://studio:studio@postgres:5432/studio_core_test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - test
+
+volumes:
+  pgdata:

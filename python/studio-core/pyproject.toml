@@ -5,10 +5,9 @@ description = "Shared subsystems and canonical vocabulary for Creator Studio app
 authors = [{ name = "Jason Taylor" }]
 requires-python = ">=3.14"
 readme = "README.md"
-# Dependencies are added as the modules that need them land (see TODO.md phases).
-# Phase 1 so far (enums, orgs) needs only Flask + SQLAlchemy.
 dependencies = [
     "flask>=3.0",
+    "flask-restx>=1.3",
     "flask-sqlalchemy>=3.1",
     "sqlalchemy>=2.0",
 ]
