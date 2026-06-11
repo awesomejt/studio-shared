@@ -37,6 +37,13 @@ session start (per AGENTS.md).
 - **2026-06-11 — Build is local-only for now.** GitHub owner + `studio` name deferred;
   consumers will pin studio-core by local path (`[tool.uv.sources]`) until the repos are
   pushed, then switch to git-tag pins. Scaffolding keeps `<owner>` placeholders.
+- **2026-06-11 — Phase 3 complete.** ui-core TypeScript package built at
+  `typescript/ui-core/`. Exports: `types/enums` (ASSET_TYPES/STATES + normalizeAssetProgress),
+  `types/models` (TodoItem, AuditEvent, Setting, Organization), `api/client`
+  (createApiClient factory injecting X-Organization header), `lib/duration`
+  (pure time utilities), components (AssetProgress, TodoPanel, DetailLayout+StatusBadge).
+  35 vitest tests pass. Components are data-driven (no TanStack Query dep in library).
+  `resolveOrganizationFromEnv` helper included for Vite apps. Tagged `ui-core-v0.1.0`.
 - **2026-06-11 — Phase 2 complete.** Todoist engine extracted to `studio_core.todoist`
   subpackage: `client` (stdlib HTTP), `models` (3 factory fns), `engine`
   (`TodoProxy`/`TodoSource` Protocol/`TodoistEngine`), `scheduler`, `routes`

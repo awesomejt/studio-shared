@@ -27,10 +27,10 @@
 - [x] Tag `python-core-v0.2.0` (videos app consumes this)
 
 ## Phase 3 — ui-core extraction (from course-management/web-client/src)
-- [ ] `types/` mirroring enums.py + todo/audit/org types (drop ContentItem)
-- [ ] `api/client.ts` factory (org header injection, error normalization — from lib/api.ts)
-- [ ] Components: AssetProgress, TodoPanel, DetailLayout; `lib/duration.ts`
-- [ ] vitest suite; tag `ui-core-v0.1.0` (before studio-web starts)
+- [x] `types/` mirroring enums.py + todo/audit/org types (drop ContentItem)
+- [x] `api/client.ts` factory (org header injection, error normalization — from lib/api.ts)
+- [x] Components: AssetProgress, TodoPanel, DetailLayout; `lib/duration.ts`
+- [x] vitest suite; tag `ui-core-v0.1.0` (before studio-web starts)
 
 ## Ongoing
 - [ ] Consumer pin-bump checklist automation (script or PR template)
