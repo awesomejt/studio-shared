@@ -1,0 +1,24 @@
+name: studio-shared
+family: creator-studio
+description: Shared libraries — studio_core (Python subsystems + canonical vocabulary) and @studio/ui-core (TypeScript types + components).
+repo: github.com/<owner>/studio-shared
+owner: Jason Taylor
+status: planned
+created: 2026-06-11
+language: python + typescript
+artifacts:
+  - name: studio-core
+    path: python/studio-core
+    kind: python package (uv)
+    tag_pattern: python-core-vX.Y.Z
+  - name: "@studio/ui-core"
+    path: typescript/ui-core
+    kind: npm package
+    tag_pattern: ui-core-vX.Y.Z
+depends_on: []
+consumed_by:
+  - studio-courses
+  - studio-playlists
+  - studio-videos
+  - studio-web
+migrated_from: course-management (todoist_*, routes_audit/todos/settings, utils, routes_health; web-client/src/lib/*)
