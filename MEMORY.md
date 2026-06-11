@@ -37,6 +37,11 @@ session start (per AGENTS.md).
 - **2026-06-11 — Build is local-only for now.** GitHub owner + `studio` name deferred;
   consumers will pin studio-core by local path (`[tool.uv.sources]`) until the repos are
   pushed, then switch to git-tag pins. Scaffolding keeps `<owner>` placeholders.
+- **2026-06-11 — Phase 2 complete.** Todoist engine extracted to `studio_core.todoist`
+  subpackage: `client` (stdlib HTTP), `models` (3 factory fns), `engine`
+  (`TodoProxy`/`TodoSource` Protocol/`TodoistEngine`), `scheduler`, `routes`
+  (`make_namespace`). 27 engine/client/routes tests. Tagged `python-core-v0.2.0`.
+  Postgres 18 volume mount fixed (`/var/lib/postgresql` not `/data`).
 - **2026-06-11 — Phase 0/1 complete.** All core subsystem modules implemented and tested:
   `enums`, `orgs`, `audit`, `todos`, `settings`, `observability`, `app_factory`. 62 unit
   tests pass offline (SQLite in-memory). compose.yaml (v2, no `version:` key) +

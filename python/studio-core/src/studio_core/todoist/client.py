@@ -1,0 +1,64 @@
+"""Todoist REST v2 HTTP client. Zero runtime dependencies outside the stdlib."""
+
+from __future__ import annotations
+
+import json
+from urllib import error, parse, request
+
+__all__ = ["TodoistClient"]
+
+
+class TodoistClient:
+    def __init__(self, api_token: str) -> None:
+        self.api_token = (api_token or "").strip()
+        self.base_url = "https://api.todoist.com/rest/v2"
+
+    def _call(self, method: str, path: str, payload: dict | None = None):
+        if not self.api_token:
+            raise ValueError("Todoist API token is not configured")
+
+        url = f"{self.base_url}{path}"
+        body = None
+        headers: dict[str, str] = {"Authorization": f"Bearer {self.api_token}"}
+
+        if payload is not None:
+            body = json.dumps(payload).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+
+        req = request.Request(url, data=body, method=method, headers=headers)
+        try:
+            with request.urlopen(req, timeout=20) as resp:
+                status = resp.getcode()
+                raw = resp.read().decode("utf-8")
+                return status, json.loads(raw) if raw else None
+        except error.HTTPError as exc:
+            raw = exc.read().decode("utf-8") if exc.fp else ""
+            detail = raw
+            try:
+                parsed = json.loads(raw) if raw else {}
+                detail = parsed.get("error") or raw
+            except Exception:
+                pass
+            raise RuntimeError(f"Todoist API error {exc.code}: {detail}") from None
+
+    def list_projects(self) -> list[dict]:
+        _, data = self._call("GET", "/projects")
+        return data or []
+
+    def create_task(self, content: str) -> dict:
+        _, data = self._call("POST", "/tasks", {"content": content})
+        return data
+
+    def get_task(self, task_id: str) -> dict:
+        _, data = self._call("GET", f"/tasks/{parse.quote(str(task_id))}")
+        return data
+
+    def update_task_content(self, task_id: str, content: str) -> dict:
+        _, data = self._call("POST", f"/tasks/{parse.quote(str(task_id))}", {"content": content})
+        return data
+
+    def close_task(self, task_id: str) -> None:
+        self._call("POST", f"/tasks/{parse.quote(str(task_id))}/close")
+
+    def reopen_task(self, task_id: str) -> None:
+        self._call("POST", f"/tasks/{parse.quote(str(task_id))}/reopen")

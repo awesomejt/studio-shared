@@ -15,16 +15,16 @@
 - [x] `app_factory.py` — create_studio_app + read_config
 - [x] compose.yaml (v2) + Dockerfile.test — Postgres for local dev + integration-test profile
 - [x] Integration test scaffold (tests/integration/) — skip when DATABASE_URL unset
-- [ ] Run integration tests against Postgres + verify JSONB parity; tag `python-core-v0.1.0`
+- [x] Run integration tests against Postgres + verify JSONB parity; tag `python-core-v0.1.0`
 
 ## Phase 2 — Todoist engine extraction
-- [ ] `todoist/client.py` (near-verbatim from todoist_client.py)
-- [ ] `todoist/models.py` — connection/mapping/sync_state factories
-- [ ] `todoist/engine.py` — genericize todoist_service.py behind SyncSource protocol
-- [ ] `todoist/scheduler.py` + env gating (from todoist_scheduler.py)
-- [ ] `todoist/routes.py` — connect/disconnect/status/sync namespace
-- [ ] Fake-client engine tests; port relevant cases from monorepo test_todoist_integration.py
-- [ ] Tag `python-core-v0.2.0` (videos app consumes this)
+- [x] `todoist/client.py` (near-verbatim from todoist_client.py)
+- [x] `todoist/models.py` — connection/mapping/sync_state factories
+- [x] `todoist/engine.py` — genericize todoist_service.py behind SyncSource protocol
+- [x] `todoist/scheduler.py` + env gating (from todoist_scheduler.py)
+- [x] `todoist/routes.py` — connect/disconnect/status/sync namespace
+- [x] Fake-client engine tests; port relevant cases from monorepo test_todoist_integration.py
+- [x] Tag `python-core-v0.2.0` (videos app consumes this)
 
 ## Phase 3 — ui-core extraction (from course-management/web-client/src)
 - [ ] `types/` mirroring enums.py + todo/audit/org types (drop ContentItem)
