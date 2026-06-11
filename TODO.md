@@ -1,12 +1,13 @@
 # studio-shared — TODO
 
 ## Phase 0 — Bootstrap
-- [ ] Repo scaffold: python/studio-core (uv, src layout), typescript/ui-core (npm, vitest), CI matrix, .gitignore
-- [ ] Decide GitHub owner + confirm `studio` naming (find/replace point)
+- [x] Repo scaffold: python/studio-core (uv, src layout, ruff, pytest), CI (python job), .gitignore
+- [ ] typescript/ui-core (npm, vitest) — deferred to Phase 3
+- [~] GitHub owner / `studio` naming — **deferred** (building local-only with path pins; find/replace before push)
 
 ## Phase 1 — studio-core extraction (from course-management/api-service)
-- [ ] `enums.py` — canonical asset types/states, instructor shape, org-key rules
-- [ ] `orgs.py` — Organization factory + request scoping (from utils.py)
+- [x] `enums.py` — canonical asset types/states, instructor shape, org-key rule (production-status intentionally excluded — see MEMORY)
+- [x] `orgs.py` — Organization factory + request scoping (header→query→default, from utils.py)
 - [ ] `audit.py` — AuditEvent factory + recorder + namespace (from routes_audit.py, domain.py)
 - [ ] `todos.py` — model + namespace factories with pluggable FK target (from routes_todos.py)
 - [ ] `settings.py` (from routes_settings.py)

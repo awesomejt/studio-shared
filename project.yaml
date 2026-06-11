@@ -3,7 +3,7 @@ family: creator-studio
 description: Shared libraries — studio_core (Python subsystems + canonical vocabulary) and @studio/ui-core (TypeScript types + components).
 repo: github.com/<owner>/studio-shared
 owner: Jason Taylor
-status: planned
+status: in-progress
 created: 2026-06-11
 language: python + typescript
 artifacts:

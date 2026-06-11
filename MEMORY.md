@@ -28,6 +28,19 @@ session start (per AGENTS.md).
 - **2026-06-11 — Rule of two** for admissions; no domain words in code.
 - **2026-06-11 — enums.py is the single vocabulary source**; Python and TS stay in
   lockstep in the same PR; app Postgres enums mirror it via migrations.
+- **2026-06-11 — Production-status vocabulary is NOT in shared enums.** Each app's
+  pipeline differs (video → published; course/lesson → completed), so status enums live
+  in each app's own schema. Shared `enums.py` is limited to domain-neutral vocabulary:
+  `AssetType`, `AssetState`, instructor shape, and the org-key rule. Matches
+  REQUIREMENTS §Vocabulary and the AGENTS "no domain knowledge" rule; supersedes the
+  looser "production status enum" phrasing in refactor RECOMMENDATIONS.md §3.
+- **2026-06-11 — Build is local-only for now.** GitHub owner + `studio` name deferred;
+  consumers will pin studio-core by local path (`[tool.uv.sources]`) until the repos are
+  pushed, then switch to git-tag pins. Scaffolding keeps `<owner>` placeholders.
+- **2026-06-11 — Phase 0/1 started.** `studio-core` scaffolded (uv, src layout, ruff,
+  pytest, CI python job); `enums.py` + `orgs.py` implemented and tested (25 tests, offline
+  SQLite). flask-restx/alembic/prometheus deps deferred until their modules land so the
+  Python-3.14 install stays minimal. flask-restx-on-3.14 risk still unverified.
 
 ## Operator context
 
