@@ -69,10 +69,30 @@ class TodoistClient:
         _, data = self._call("POST", "/projects", payload)
         return data
 
-    def create_task(self, content: str, project_id: str | None = None) -> dict:
+    def list_sections(self, project_id: str) -> list[dict]:
+        _, data = self._call("GET", f"/sections?{parse.urlencode({'project_id': project_id})}")
+        if isinstance(data, list):
+            return data
+        return (data or {}).get("results") or []
+
+    def create_section(self, name: str, project_id: str) -> dict:
+        _, data = self._call("POST", "/sections", {"name": name, "project_id": project_id})
+        return data
+
+    def create_task(
+        self,
+        content: str,
+        project_id: str | None = None,
+        section_id: str | None = None,
+        parent_id: str | None = None,
+    ) -> dict:
         payload: dict = {"content": content}
         if project_id:
             payload["project_id"] = project_id
+        if section_id:
+            payload["section_id"] = section_id
+        if parent_id:
+            payload["parent_id"] = parent_id
         _, data = self._call("POST", "/tasks", payload)
         return data
 

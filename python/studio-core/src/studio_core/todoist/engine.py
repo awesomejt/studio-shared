@@ -419,6 +419,263 @@ class TodoistEngine:
         ).first()
         return mapping.remote_entity_id if mapping else None
 
+    def map_sections(
+        self,
+        organization: str,
+        environment: str = "test",
+        *,
+        project_id: str,
+        entities: list[dict],
+        dry_run: bool = True,
+    ) -> dict:
+        """Ensure each entity in *entities* has a Todoist Section mapping within *project_id*.
+
+        Each entity dict must have:
+            entity_type: str  (e.g. "chapter")
+            entity_id:   int
+            name:        str  (Section name to create if not mapped)
+
+        Returns a report with created/skipped counts and per-entity details.
+        """
+        env = self._normalize_env(environment)
+        connection = self._get_connection(organization, env)
+        if not connection:
+            raise ValueError("Todoist is not connected for this organization and environment")
+
+        token = self._resolve_token(connection, env)
+        if not token:
+            raise ValueError("No Todoist API token available")
+
+        client = TodoistClient(token)
+        now = datetime.now(UTC)
+
+        report: dict = {
+            "organization": organization,
+            "environment": env,
+            "dry_run": bool(dry_run),
+            "project_id": project_id,
+            "created": 0,
+            "skipped": 0,
+            "details": [],
+        }
+
+        for entity in entities:
+            entity_type = entity["entity_type"]
+            entity_id = int(entity["entity_id"])
+            name = entity["name"]
+
+            existing = self.Mapping.query.filter_by(
+                organization=organization,
+                provider="todoist",
+                connection_id=connection.id,
+                local_entity_type=entity_type,
+                local_entity_id=entity_id,
+                remote_entity_type="section",
+            ).first()
+
+            if existing:
+                report["skipped"] += 1
+                report["details"].append({
+                    "entity_type": entity_type,
+                    "entity_id": entity_id,
+                    "action": "skipped",
+                    "remote_section_id": existing.remote_entity_id,
+                })
+                continue
+
+            report["created"] += 1
+            if dry_run:
+                report["details"].append({
+                    "entity_type": entity_type,
+                    "entity_id": entity_id,
+                    "action": "would_create",
+                    "name": name,
+                })
+                continue
+
+            section = client.create_section(name, project_id)
+            remote_section_id = str(section.get("id", ""))
+            mapping = self.Mapping(
+                organization=organization,
+                provider="todoist",
+                connection_id=connection.id,
+                local_entity_type=entity_type,
+                local_entity_id=entity_id,
+                remote_entity_type="section",
+                remote_entity_id=remote_section_id,
+                last_synced_at=now,
+                last_local_version=now,
+            )
+            self.db.session.add(mapping)
+            report["details"].append({
+                "entity_type": entity_type,
+                "entity_id": entity_id,
+                "action": "created",
+                "remote_section_id": remote_section_id,
+                "name": name,
+            })
+
+        if not dry_run:
+            self.db.session.commit()
+
+        return report
+
+    def get_section_id(
+        self,
+        organization: str,
+        environment: str,
+        entity_type: str,
+        entity_id: int,
+    ) -> str | None:
+        """Return the remote Todoist section ID for the given entity, or None."""
+        env = self._normalize_env(environment)
+        connection = self._get_connection(organization, env)
+        if not connection:
+            return None
+        mapping = self.Mapping.query.filter_by(
+            organization=organization,
+            provider="todoist",
+            connection_id=connection.id,
+            local_entity_type=entity_type,
+            local_entity_id=entity_id,
+            remote_entity_type="section",
+        ).first()
+        return mapping.remote_entity_id if mapping else None
+
+    def map_tasks(
+        self,
+        organization: str,
+        environment: str = "test",
+        *,
+        project_id: str,
+        entities: list[dict],
+        dry_run: bool = True,
+    ) -> dict:
+        """Ensure each entity in *entities* has a Todoist Task mapping.
+
+        Each entity dict must have:
+            entity_type:  str  (e.g. "lesson")
+            entity_id:    int
+            name:         str  (task content)
+            section_id:   str | None  (Todoist section ID, optional)
+            parent_id:    str | None  (Todoist parent task ID for subtasks)
+
+        Returns a report with created/skipped counts and per-entity details.
+        """
+        env = self._normalize_env(environment)
+        connection = self._get_connection(organization, env)
+        if not connection:
+            raise ValueError("Todoist is not connected for this organization and environment")
+
+        token = self._resolve_token(connection, env)
+        if not token:
+            raise ValueError("No Todoist API token available")
+
+        client = TodoistClient(token)
+        now = datetime.now(UTC)
+
+        report: dict = {
+            "organization": organization,
+            "environment": env,
+            "dry_run": bool(dry_run),
+            "project_id": project_id,
+            "created": 0,
+            "skipped": 0,
+            "details": [],
+        }
+
+        for entity in entities:
+            entity_type = entity["entity_type"]
+            entity_id = int(entity["entity_id"])
+            name = entity["name"]
+            section_id = entity.get("section_id")
+            parent_id = entity.get("parent_id")
+
+            existing = self.Mapping.query.filter_by(
+                organization=organization,
+                provider="todoist",
+                connection_id=connection.id,
+                local_entity_type=entity_type,
+                local_entity_id=entity_id,
+                remote_entity_type="task",
+            ).first()
+
+            if existing:
+                report["skipped"] += 1
+                report["details"].append({
+                    "entity_type": entity_type,
+                    "entity_id": entity_id,
+                    "action": "skipped",
+                    "remote_task_id": existing.remote_entity_id,
+                })
+                continue
+
+            report["created"] += 1
+            if dry_run:
+                report["details"].append({
+                    "entity_type": entity_type,
+                    "entity_id": entity_id,
+                    "action": "would_create",
+                    "name": name,
+                    "section_id": section_id,
+                    "parent_id": parent_id,
+                })
+                continue
+
+            task = client.create_task(
+                name,
+                project_id=project_id,
+                section_id=section_id,
+                parent_id=parent_id,
+            )
+            remote_task_id = str(task.get("id", ""))
+            mapping = self.Mapping(
+                organization=organization,
+                provider="todoist",
+                connection_id=connection.id,
+                local_entity_type=entity_type,
+                local_entity_id=entity_id,
+                remote_entity_type="task",
+                remote_entity_id=remote_task_id,
+                last_synced_at=now,
+                last_local_version=now,
+            )
+            self.db.session.add(mapping)
+            report["details"].append({
+                "entity_type": entity_type,
+                "entity_id": entity_id,
+                "action": "created",
+                "remote_task_id": remote_task_id,
+                "name": name,
+            })
+
+        if not dry_run:
+            self.db.session.commit()
+
+        return report
+
+    def get_task_id(
+        self,
+        organization: str,
+        environment: str,
+        entity_type: str,
+        entity_id: int,
+    ) -> str | None:
+        """Return the remote Todoist task ID for the given entity, or None."""
+        env = self._normalize_env(environment)
+        connection = self._get_connection(organization, env)
+        if not connection:
+            return None
+        mapping = self.Mapping.query.filter_by(
+            organization=organization,
+            provider="todoist",
+            connection_id=connection.id,
+            local_entity_type=entity_type,
+            local_entity_id=entity_id,
+            remote_entity_type="task",
+        ).first()
+        return mapping.remote_entity_id if mapping else None
+
     def reconcile(
         self,
         organization: str,
