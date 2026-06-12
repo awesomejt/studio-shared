@@ -34,3 +34,15 @@
 
 ## Ongoing
 - [x] Consumer pin-bump checklist automation (PR template + docs)
+
+## Review follow-ups (2026-06-12, see ../REPORT.md)
+- [ ] Engine: change detection in sync() — compare todo.updated_at vs mapping.last_local_version; skip unchanged (cuts Todoist calls drastically)
+- [ ] Client: typed TodoistApiError(status, detail); replace "404" string-matching in reconcile()
+- [ ] Client: bounded retry/backoff for 429/5xx; paginate list_sections like list_projects
+- [ ] Engine: do not touch sync_state in dry-run (phantom session writes)
+- [ ] Engine: collapse map_projects/map_sections/map_tasks (+ get_*_id) into shared helpers (~300 LOC duplication)
+- [ ] Models: unique constraint on integration_mappings (org, provider, connection, local_entity_type, local_entity_id, remote_entity_type) + per-app migration
+- [ ] Public normalize_env() (routes currently call engine._normalize_env)
+- [ ] Export shared to_bool(); drop per-app _is_truthy copies
+- [ ] Security: stop storing api_token plaintext (env-only tokens, or encrypt at rest); generic error bodies on /healthz + Todoist 502s
+- [ ] ui-core: component tests for TodoPanel / AssetProgress / DetailLayout

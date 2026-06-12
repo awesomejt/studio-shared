@@ -73,6 +73,15 @@ session start (per AGENTS.md).
   cross-repo checks for CLI/deploy behavior. Local path pins remain acceptable until the
   repos are pushed and consumers move to git-tag pins.
 
+- **2026-06-12 — Suite review findings logged (see ../REPORT.md).** No code changed in
+  studio-core this session, but the review queued engine work: `sync()` does no change
+  detection (`last_local_version` stored, never compared) and calls Todoist per todo per
+  cycle; remote-404 detected by string-matching `"404" in str(exc)` (needs a typed
+  client exception); dry-run still dirties `sync_state` in-session; the three
+  `map_*`/`get_*_id` method pairs are ~90% duplicated and should collapse into shared
+  helpers; `integration_mappings` lacks a uniqueness constraint; `api_token` is stored
+  in plaintext. These are tracked in TODO.md under "Review follow-ups (2026-06-12)".
+
 ## Operator context
 
 - Solo developer (Jason): Python advanced, TypeScript intermediate. Keep packaging
