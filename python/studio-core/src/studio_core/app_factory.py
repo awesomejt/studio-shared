@@ -13,7 +13,19 @@ from flask_restx import Api
 
 from .observability import register_healthz, register_metrics, setup_json_logging
 
-__all__ = ["create_studio_app", "read_config"]
+__all__ = ["create_studio_app", "read_config", "to_bool"]
+
+
+def to_bool(val: str | bool | None, default: bool = False) -> bool:
+    """Convert an env-var string (or bool) to a Python bool.
+
+    Truthy strings: "1", "true", "yes", "on" (case-insensitive).
+    """
+    if val is None:
+        return default
+    if isinstance(val, bool):
+        return val
+    return val.strip().lower() in ("1", "true", "yes", "on")
 
 
 def read_config() -> dict:
@@ -24,10 +36,7 @@ def read_config() -> dict:
     to disabled).
     """
 
-    def _to_bool(val: str | None, default: bool = False) -> bool:
-        if val is None:
-            return default
-        return val.strip().lower() in ("1", "true", "yes", "on")
+    _to_bool = to_bool
 
     def _env_first(*names: str) -> str:
         for name in names:

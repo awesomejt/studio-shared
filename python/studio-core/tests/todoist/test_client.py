@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 
 import pytest
 
-from studio_core.todoist.client import TodoistClient
+from studio_core.todoist.client import TodoistApiError, TodoistClient
 
 
 def _fake_response(data, status=200):
@@ -70,7 +70,7 @@ def test_close_task_no_response_body():
         client.close_task("t1")  # should not raise
 
 
-def test_raises_runtime_error_on_http_error():
+def test_raises_todoist_api_error_on_http_error():
     client = TodoistClient("token")
     exc = HTTPError(
         url="http://x",
@@ -80,8 +80,10 @@ def test_raises_runtime_error_on_http_error():
         fp=BytesIO(b'{"error": "invalid token"}'),
     )
     with patch("studio_core.todoist.client.request.urlopen", side_effect=exc):
-        with pytest.raises(RuntimeError, match="401"):
+        with pytest.raises(TodoistApiError) as exc_info:
             client.list_projects()
+    assert exc_info.value.status == 401
+    assert "invalid token" in exc_info.value.detail
 
 
 def test_raises_value_error_when_no_token():

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import UTC
 from unittest.mock import patch
 
 import pytest
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
-from studio_core.todoist.client import TodoistClient
+from studio_core.todoist.client import TodoistApiError, TodoistClient
 from studio_core.todoist.engine import TodoistEngine, TodoProxy, TodoSource
 from studio_core.todoist.models import (
     make_connection_model,
@@ -306,3 +307,218 @@ def test_reconcile_all_records_failure(sqlite_engine_ctx):
         ss = engine.SyncState.query.first()
         assert ss is not None
         assert "network down" in ss.last_error
+
+
+# ------------------------------------------------------------------
+# R1: change detection in sync()
+# ------------------------------------------------------------------
+
+
+def test_sync_skips_unchanged_todo(sqlite_engine_ctx):
+    """R1: todo whose updated_at <= last_local_version must not be re-sent."""
+    from datetime import datetime as dt
+
+    app, db, engine, source = sqlite_engine_ctx
+    ts = dt(2026, 1, 1, tzinfo=UTC)
+    source._todos = {1: TodoProxy(id=1, title="Stable task", is_completed=False, updated_at=ts)}
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        conn = engine.Connection.query.first()
+        # seed a mapping with last_local_version == todo.updated_at
+        mapping = engine.Mapping(
+            organization="org-a",
+            provider="todoist",
+            connection_id=conn.id,
+            local_entity_type="todo",
+            local_entity_id=1,
+            remote_entity_type="task",
+            remote_entity_id="remote-1",
+            last_local_version=ts,
+        )
+        db.session.add(mapping)
+        db.session.commit()
+
+        update_calls = []
+        with patch.object(TodoistClient, "update_task_content", side_effect=update_calls.append):
+            result = engine.sync("org-a", dry_run=False)
+
+    assert result["skipped_unchanged"] == 1
+    assert result["updated_remote_tasks"] == 0
+    assert update_calls == []
+
+
+def test_sync_sends_changed_todo(sqlite_engine_ctx):
+    """R1: todo with updated_at newer than last_local_version must be sent."""
+    from datetime import datetime as dt
+
+    app, db, engine, source = sqlite_engine_ctx
+    old_ts = dt(2026, 1, 1, tzinfo=UTC)
+    new_ts = dt(2026, 6, 1, tzinfo=UTC)
+    source._todos = {1: TodoProxy(id=1, title="Changed", is_completed=False, updated_at=new_ts)}
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        conn = engine.Connection.query.first()
+        mapping = engine.Mapping(
+            organization="org-a",
+            provider="todoist",
+            connection_id=conn.id,
+            local_entity_type="todo",
+            local_entity_id=1,
+            remote_entity_type="task",
+            remote_entity_id="remote-1",
+            last_local_version=old_ts,
+        )
+        db.session.add(mapping)
+        db.session.commit()
+
+        with patch.object(TodoistClient, "update_task_content", return_value={}):
+            with patch.object(TodoistClient, "reopen_task"):
+                result = engine.sync("org-a", dry_run=False)
+
+    assert result["skipped_unchanged"] == 0
+    assert result["updated_remote_tasks"] == 1
+
+
+# ------------------------------------------------------------------
+# R5: dry-run must not write sync_state
+# ------------------------------------------------------------------
+
+
+def test_sync_dry_run_does_not_write_sync_state(sqlite_engine_ctx):
+    """R5: dry-run sync() must not modify SyncState.last_push_at."""
+    app, db, engine, source = sqlite_engine_ctx
+    source._todos = {}
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        engine.sync("org-a", dry_run=True)
+
+    with app.app_context():
+        ss = engine.SyncState.query.first()
+        assert ss is not None
+        assert ss.last_push_at is None
+
+
+def test_reconcile_dry_run_does_not_write_sync_state(sqlite_engine_ctx):
+    """R5: dry-run reconcile() must not modify SyncState.last_pull_at."""
+    app, db, engine, source = sqlite_engine_ctx
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        engine.reconcile("org-a", dry_run=True)
+
+    with app.app_context():
+        ss = engine.SyncState.query.first()
+        assert ss is not None
+        assert ss.last_pull_at is None
+
+
+# ------------------------------------------------------------------
+# R2: TodoistApiError 404 handling in reconcile()
+# ------------------------------------------------------------------
+
+
+def test_reconcile_handles_404_gracefully(sqlite_engine_ctx):
+    """R2: a 404 from get_task should increment missing_remote_tasks, not raise."""
+    app, db, engine, source = sqlite_engine_ctx
+    source._todos = {1: TodoProxy(id=1, title="Deleted remotely", is_completed=False)}
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        conn = engine.Connection.query.first()
+        mapping = engine.Mapping(
+            organization="org-a",
+            provider="todoist",
+            connection_id=conn.id,
+            local_entity_type="todo",
+            local_entity_id=1,
+            remote_entity_type="task",
+            remote_entity_id="deleted-remote",
+        )
+        db.session.add(mapping)
+        db.session.commit()
+
+        with patch.object(
+            TodoistClient, "get_task", side_effect=TodoistApiError(404, "Not Found")
+        ):
+            result = engine.reconcile("org-a", dry_run=True)
+
+    assert result["missing_remote_tasks"] == 1
+    assert result["updated_local_todos"] == 0
+
+
+# ------------------------------------------------------------------
+# Q1: _map_entities / _get_remote_id helpers
+# ------------------------------------------------------------------
+
+
+def test_map_projects_dry_run(sqlite_engine_ctx):
+    """Q1: map_projects dry-run reports would_create without hitting API."""
+    app, db, engine, _ = sqlite_engine_ctx
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        result = engine.map_projects(
+            "org-a",
+            entities=[{"entity_type": "course", "entity_id": 1, "name": "Intro to Python"}],
+            dry_run=True,
+        )
+
+    assert result["created"] == 1
+    assert result["skipped"] == 0
+    assert result["details"][0]["action"] == "would_create"
+    with app.app_context():
+        assert engine.Mapping.query.count() == 0
+
+
+def test_map_projects_live_and_get_project_id(sqlite_engine_ctx):
+    """Q1: map_projects live creates mapping; get_project_id returns it."""
+    app, db, engine, _ = sqlite_engine_ctx
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        with patch.object(TodoistClient, "create_project", return_value={"id": "proj-1"}):
+            engine.map_projects(
+                "org-a",
+                entities=[{"entity_type": "course", "entity_id": 42, "name": "Py"}],
+                dry_run=False,
+            )
+        project_id = engine.get_project_id("org-a", "test", "course", 42)
+
+    assert project_id == "proj-1"
+
+
+def test_map_sections_idempotent(sqlite_engine_ctx):
+    """Q1: map_sections skips already-mapped entities."""
+    app, db, engine, _ = sqlite_engine_ctx
+
+    with app.app_context():
+        with patch.object(TodoistClient, "list_projects", return_value=[]):
+            engine.connect("org-a", api_token="tok")
+        with patch.object(TodoistClient, "create_section", return_value={"id": "sec-1"}):
+            engine.map_sections(
+                "org-a",
+                project_id="p1",
+                entities=[{"entity_type": "chapter", "entity_id": 10, "name": "Ch1"}],
+                dry_run=False,
+            )
+        # run again — should skip
+        with patch.object(TodoistClient, "create_section") as mock_create:
+            result = engine.map_sections(
+                "org-a",
+                project_id="p1",
+                entities=[{"entity_type": "chapter", "entity_id": 10, "name": "Ch1"}],
+                dry_run=False,
+            )
+        assert mock_create.call_count == 0
+        assert result["skipped"] == 1
+        assert engine.get_section_id("org-a", "test", "chapter", 10) == "sec-1"

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from sqlalchemy import UniqueConstraint
+
 __all__ = ["make_connection_model", "make_mapping_model", "make_sync_state_model"]
 
 _ENVIRONMENTS = ("test", "prod")
@@ -45,6 +47,13 @@ def make_mapping_model(db, Connection):
 
     class IntegrationMapping(db.Model):
         __tablename__ = "integration_mappings"
+        __table_args__ = (
+            UniqueConstraint(
+                "organization", "provider", "connection_id",
+                "local_entity_type", "local_entity_id", "remote_entity_type",
+                name="uq_integration_mappings_entity",
+            ),
+        )
 
         id = db.Column(db.Integer, primary_key=True)
         organization = db.Column(db.String(100), nullable=False, index=True)

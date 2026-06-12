@@ -71,7 +71,7 @@ def register_healthz(app: Flask, db) -> None:
             return jsonify({"status": "ok", "database": "connected"}), 200
         except Exception as exc:
             logger.error("health check failed: %s", exc)
-            return jsonify({"status": "error", "database": "disconnected", "error": str(exc)}), 500
+            return jsonify({"status": "error", "database": "disconnected"}), 500
 
 
 def register_metrics(app: Flask) -> bool:

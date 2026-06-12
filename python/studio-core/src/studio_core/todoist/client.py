@@ -5,7 +5,16 @@ from __future__ import annotations
 import json
 from urllib import error, parse, request
 
-__all__ = ["TodoistClient"]
+__all__ = ["TodoistApiError", "TodoistClient"]
+
+
+class TodoistApiError(Exception):
+    """Raised when the Todoist API returns a non-2xx HTTP response."""
+
+    def __init__(self, status: int, detail: str = "") -> None:
+        super().__init__(f"Todoist API error {status}: {detail}")
+        self.status = status
+        self.detail = detail
 
 
 class TodoistClient:
@@ -39,7 +48,7 @@ class TodoistClient:
                 detail = parsed.get("error") or raw
             except Exception:
                 pass
-            raise RuntimeError(f"Todoist API error {exc.code}: {detail}") from None
+            raise TodoistApiError(exc.code, detail) from None
 
     def list_projects(self) -> list[dict]:
         projects: list[dict] = []

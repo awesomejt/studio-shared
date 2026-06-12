@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import logging
+
 from flask import request
 from flask_restx import Namespace, Resource, fields
+
+_log = logging.getLogger("studio.todoist.routes")
 
 __all__ = ["make_namespace"]
 
@@ -64,7 +68,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             if not org:
                 ns.abort(400, "organization query parameter is required")
             try:
-                env = engine._normalize_env(request.args.get("environment"))
+                env = engine.normalize_env(request.args.get("environment"))
                 return engine.status(org, env), 200
             except ValueError as exc:
                 ns.abort(400, str(exc))
@@ -78,7 +82,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             if not org:
                 ns.abort(400, "organization is required")
             try:
-                env = engine._normalize_env(data.get("environment"))
+                env = engine.normalize_env(data.get("environment"))
                 return engine.connect(
                     organization=org,
                     environment=env,
@@ -88,7 +92,8 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             except ValueError as exc:
                 ns.abort(400, str(exc))
             except Exception as exc:
-                ns.abort(502, str(exc))
+                _log.error("Todoist upstream error: %s", exc)
+                ns.abort(502, "Todoist service unavailable")
 
     @ns.route("/disconnect")
     class _Disconnect(Resource):
@@ -99,7 +104,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             if not org:
                 ns.abort(400, "organization is required")
             try:
-                env = engine._normalize_env(data.get("environment"))
+                env = engine.normalize_env(data.get("environment"))
                 return engine.disconnect(org, env), 200
             except ValueError as exc:
                 ns.abort(400, str(exc))
@@ -113,7 +118,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             if not org:
                 ns.abort(400, "organization is required")
             try:
-                env = engine._normalize_env(data.get("environment"))
+                env = engine.normalize_env(data.get("environment"))
                 return engine.sync(
                     organization=org,
                     environment=env,
@@ -122,7 +127,8 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             except ValueError as exc:
                 ns.abort(400, str(exc))
             except Exception as exc:
-                ns.abort(502, str(exc))
+                _log.error("Todoist upstream error: %s", exc)
+                ns.abort(502, "Todoist service unavailable")
 
     @ns.route("/reconcile")
     class _Reconcile(Resource):
@@ -133,7 +139,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             if not org:
                 ns.abort(400, "organization is required")
             try:
-                env = engine._normalize_env(data.get("environment"))
+                env = engine.normalize_env(data.get("environment"))
                 return engine.reconcile(
                     organization=org,
                     environment=env,
@@ -142,7 +148,8 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             except ValueError as exc:
                 ns.abort(400, str(exc))
             except Exception as exc:
-                ns.abort(502, str(exc))
+                _log.error("Todoist upstream error: %s", exc)
+                ns.abort(502, "Todoist service unavailable")
 
     map_projects_req = ns.model(
         "TodoistMapProjectsRequest",
@@ -174,7 +181,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             if not isinstance(entities, list):
                 ns.abort(400, "entities must be a list")
             try:
-                env = engine._normalize_env(data.get("environment"))
+                env = engine.normalize_env(data.get("environment"))
                 return engine.map_projects(
                     organization=org,
                     environment=env,
@@ -184,6 +191,7 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             except ValueError as exc:
                 ns.abort(400, str(exc))
             except Exception as exc:
-                ns.abort(502, str(exc))
+                _log.error("Todoist upstream error: %s", exc)
+                ns.abort(502, "Todoist service unavailable")
 
     return ns
