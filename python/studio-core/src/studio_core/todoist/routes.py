@@ -144,4 +144,46 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
             except Exception as exc:
                 ns.abort(502, str(exc))
 
+    map_projects_req = ns.model(
+        "TodoistMapProjectsRequest",
+        {
+            "organization": fields.String(required=True),
+            "environment": fields.String(required=False, enum=list(_ENVIRONMENTS)),
+            "dry_run": fields.Boolean(required=False, default=True),
+            "entities": fields.List(
+                fields.Raw,
+                required=True,
+                description=(
+                    "List of {entity_type, entity_id, name} dicts "
+                    "to map to Todoist projects"
+                ),
+            ),
+        },
+    )
+
+    @ns.route("/map-projects")
+    class _MapProjects(Resource):
+        @ns.expect(map_projects_req)
+        def post(self):
+            """Create Todoist projects for unmapped entities (e.g. courses)."""
+            data = request.get_json() or {}
+            org = (data.get("organization") or "").strip()
+            if not org:
+                ns.abort(400, "organization is required")
+            entities = data.get("entities")
+            if not isinstance(entities, list):
+                ns.abort(400, "entities must be a list")
+            try:
+                env = engine._normalize_env(data.get("environment"))
+                return engine.map_projects(
+                    organization=org,
+                    environment=env,
+                    entities=entities,
+                    dry_run=bool(data.get("dry_run", True)),
+                ), 200
+            except ValueError as exc:
+                ns.abort(400, str(exc))
+            except Exception as exc:
+                ns.abort(502, str(exc))
+
     return ns

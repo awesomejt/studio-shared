@@ -62,8 +62,18 @@ class TodoistClient:
             if not cursor:
                 return projects
 
-    def create_task(self, content: str) -> dict:
-        _, data = self._call("POST", "/tasks", {"content": content})
+    def create_project(self, name: str, parent_id: str | None = None) -> dict:
+        payload: dict = {"name": name}
+        if parent_id:
+            payload["parent_id"] = parent_id
+        _, data = self._call("POST", "/projects", payload)
+        return data
+
+    def create_task(self, content: str, project_id: str | None = None) -> dict:
+        payload: dict = {"content": content}
+        if project_id:
+            payload["project_id"] = project_id
+        _, data = self._call("POST", "/tasks", payload)
         return data
 
     def get_task(self, task_id: str) -> dict:
