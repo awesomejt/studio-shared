@@ -29,6 +29,13 @@ def read_config() -> dict:
             return default
         return val.strip().lower() in ("1", "true", "yes", "on")
 
+    def _env_first(*names: str) -> str:
+        for name in names:
+            value = os.environ.get(name, "").strip()
+            if value:
+                return value
+        return ""
+
     db_url = os.environ.get("DATABASE_URL")
     if not db_url:
         raise RuntimeError("DATABASE_URL environment variable is required")
@@ -41,8 +48,8 @@ def read_config() -> dict:
         "DATABASE_URL": db_url,
         "SERVICE_NAME": os.environ.get("SERVICE_NAME", "studio-api"),
         "TODOIST_SYNC_ENV": sync_env,
-        "TODOIST_TEST_API_TOKEN": os.environ.get("TODOIST_TEST_API_TOKEN", ""),
-        "TODOIST_PROD_API_TOKEN": os.environ.get("TODOIST_PROD_API_TOKEN", ""),
+        "TODOIST_TEST_API_TOKEN": _env_first("TODOIST_TEST_API_TOKEN", "TODO_API_DEV_TOKEN"),
+        "TODOIST_PROD_API_TOKEN": _env_first("TODOIST_PROD_API_TOKEN", "TODO_API_PROD_TOKEN"),
         "TODOIST_RECONCILE_ENABLED": _to_bool(os.environ.get("TODOIST_RECONCILE_ENABLED")),
         "TODOIST_RECONCILE_DRY_RUN": _to_bool(os.environ.get("TODOIST_RECONCILE_DRY_RUN")),
         "TODOIST_RECONCILE_INTERVAL_SECONDS": int(

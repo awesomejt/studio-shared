@@ -30,6 +30,32 @@ def test_read_config_bad_sync_env_falls_back_to_test(monkeypatch):
     assert read_config()["TODOIST_SYNC_ENV"] == "test"
 
 
+def test_read_config_accepts_legacy_todo_api_token_names(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
+    monkeypatch.delenv("TODOIST_TEST_API_TOKEN", raising=False)
+    monkeypatch.delenv("TODOIST_PROD_API_TOKEN", raising=False)
+    monkeypatch.setenv("TODO_API_DEV_TOKEN", "dev-token")
+    monkeypatch.setenv("TODO_API_PROD_TOKEN", "prod-token")
+
+    cfg = read_config()
+
+    assert cfg["TODOIST_TEST_API_TOKEN"] == "dev-token"
+    assert cfg["TODOIST_PROD_API_TOKEN"] == "prod-token"
+
+
+def test_read_config_prefers_new_todoist_token_names(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
+    monkeypatch.setenv("TODOIST_TEST_API_TOKEN", "new-dev-token")
+    monkeypatch.setenv("TODOIST_PROD_API_TOKEN", "new-prod-token")
+    monkeypatch.setenv("TODO_API_DEV_TOKEN", "legacy-dev-token")
+    monkeypatch.setenv("TODO_API_PROD_TOKEN", "legacy-prod-token")
+
+    cfg = read_config()
+
+    assert cfg["TODOIST_TEST_API_TOKEN"] == "new-dev-token"
+    assert cfg["TODOIST_PROD_API_TOKEN"] == "new-prod-token"
+
+
 def test_create_studio_app_returns_flask_app():
     db = SQLAlchemy()
     app = create_studio_app(

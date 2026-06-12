@@ -4,8 +4,16 @@ All notable changes to the `studio-core` Python package. Tags: `python-core-vX.Y
 
 ## [Unreleased]
 
+### Fixed
+- `todoist/client.py` now uses Todoist API v1 (`https://api.todoist.com/api/v1`) after
+  the old REST v2 endpoint began returning HTTP 410. `list_projects()` handles the v1
+  paginated `{results, next_cursor}` response.
+- `read_config()` accepts legacy monorepo token names (`TODO_API_DEV_TOKEN`,
+  `TODO_API_PROD_TOKEN`) as fallbacks for `TODOIST_TEST_API_TOKEN` and
+  `TODOIST_PROD_API_TOKEN`.
+
 ### Added (Phase 2 — Todoist engine)
-- `todoist/client.py` — `TodoistClient` (stdlib-only HTTP, REST v2: list_projects,
+- `todoist/client.py` — `TodoistClient` (stdlib-only HTTP, Todoist API v1: list_projects,
   create/get/update/close/reopen task).
 - `todoist/models.py` — `make_connection_model`, `make_mapping_model`,
   `make_sync_state_model` factory functions (pluggable FK chain).

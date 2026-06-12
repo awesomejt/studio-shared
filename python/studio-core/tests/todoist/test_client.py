@@ -25,9 +25,30 @@ def _fake_response(data, status=200):
 def test_list_projects_returns_list():
     client = TodoistClient("token")
     with patch("studio_core.todoist.client.request.urlopen") as mock_open:
-        mock_open.return_value = _fake_response([{"id": "p1"}, {"id": "p2"}])
+        mock_open.return_value = _fake_response(
+            {"results": [{"id": "p1"}, {"id": "p2"}], "next_cursor": None}
+        )
         result = client.list_projects()
     assert len(result) == 2
+
+
+def test_list_projects_follows_cursor_pages():
+    client = TodoistClient("token")
+    with patch("studio_core.todoist.client.request.urlopen") as mock_open:
+        mock_open.side_effect = [
+            _fake_response({"results": [{"id": "p1"}], "next_cursor": "next"}),
+            _fake_response({"results": [{"id": "p2"}], "next_cursor": None}),
+        ]
+        result = client.list_projects()
+    assert [p["id"] for p in result] == ["p1", "p2"]
+
+
+def test_list_projects_accepts_legacy_list_response():
+    client = TodoistClient("token")
+    with patch("studio_core.todoist.client.request.urlopen") as mock_open:
+        mock_open.return_value = _fake_response([{"id": "p1"}])
+        result = client.list_projects()
+    assert result == [{"id": "p1"}]
 
 
 def test_create_task_returns_task():

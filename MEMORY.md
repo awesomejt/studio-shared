@@ -59,6 +59,13 @@ session start (per AGENTS.md).
   manually. Typed fields (Integer, String) with validate=True work fine (used in todos).
 - **2026-06-11 — compose.yaml, not docker-compose.yaml.** All repos use `compose.yaml`
   (Docker Compose v2, no `version:` key). Same pattern carries to all app repos.
+- **2026-06-12 — Todoist live verification fix.** Todoist's old REST v2 base URL now
+  returns HTTP 410, so `TodoistClient` targets `https://api.todoist.com/api/v1` and
+  handles paginated project responses. `read_config()` also accepts legacy monorepo
+  env names (`TODO_API_DEV_TOKEN` / `TODO_API_PROD_TOKEN`) as fallbacks for the new
+  `TODOIST_*_API_TOKEN` keys. Live test-token verification passed for videos,
+  playlists, and courses: status, connect, dry-run sync, live sync, dry-run reconcile,
+  and remote task cleanup.
 
 ## Operator context
 

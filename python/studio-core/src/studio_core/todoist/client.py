@@ -11,7 +11,7 @@ __all__ = ["TodoistClient"]
 class TodoistClient:
     def __init__(self, api_token: str) -> None:
         self.api_token = (api_token or "").strip()
-        self.base_url = "https://api.todoist.com/rest/v2"
+        self.base_url = "https://api.todoist.com/api/v1"
 
     def _call(self, method: str, path: str, payload: dict | None = None):
         if not self.api_token:
@@ -42,8 +42,25 @@ class TodoistClient:
             raise RuntimeError(f"Todoist API error {exc.code}: {detail}") from None
 
     def list_projects(self) -> list[dict]:
-        _, data = self._call("GET", "/projects")
-        return data or []
+        projects: list[dict] = []
+        cursor: str | None = None
+
+        while True:
+            path = "/projects"
+            if cursor:
+                path = f"{path}?{parse.urlencode({'cursor': cursor})}"
+            _, data = self._call("GET", path)
+
+            if isinstance(data, list):
+                return data
+
+            if not data:
+                return projects
+
+            projects.extend(data.get("results") or [])
+            cursor = data.get("next_cursor")
+            if not cursor:
+                return projects
 
     def create_task(self, content: str) -> dict:
         _, data = self._call("POST", "/tasks", {"content": content})
