@@ -2,7 +2,7 @@
 
 ## Phase 0 — Bootstrap
 - [x] Repo scaffold: python/studio-core (uv, src layout, ruff, pytest), CI (python job), .gitignore
-- [ ] typescript/ui-core (npm, vitest) — deferred to Phase 3
+- [x] typescript/ui-core (npm, vitest) — completed in Phase 3
 - [~] GitHub owner / `studio` naming — **deferred** (building local-only with path pins; find/replace before push)
 
 ## Phase 1 — studio-core extraction (from course-management/api-service)
@@ -33,4 +33,4 @@
 - [x] vitest suite; tag `ui-core-v0.1.0` (before studio-web starts)
 
 ## Ongoing
-- [ ] Consumer pin-bump checklist automation (script or PR template)
+- [x] Consumer pin-bump checklist automation (PR template + docs)

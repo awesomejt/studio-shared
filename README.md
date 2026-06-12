@@ -24,6 +24,7 @@ consumer), not here.
 
 * [REQUIREMENTS.md](REQUIREMENTS.md) — what belongs here (and what doesn't)
 * [TECH-SPEC.md](TECH-SPEC.md) — package layout, APIs, versioning/release process
+* [docs/consumer-pin-bump.md](docs/consumer-pin-bump.md) — release and consumer pin checklist
 * [AGENTS.md](AGENTS.md) — workflow instructions for coding agents
 * [TODO.md](TODO.md) — extraction backlog (maps monorepo files → modules)
 * [MEMORY.md](MEMORY.md) — seeded decisions and context

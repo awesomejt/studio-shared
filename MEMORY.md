@@ -66,6 +66,12 @@ session start (per AGENTS.md).
   `TODOIST_*_API_TOKEN` keys. Live test-token verification passed for videos,
   playlists, and courses: status, connect, dry-run sync, live sync, dry-run reconcile,
   and remote task cleanup.
+- **2026-06-12 — Consumer pin-bump checklist added.** Shared package PRs now have a
+  `.github/pull_request_template.md` release checklist plus
+  `docs/consumer-pin-bump.md`. The workflow records package scope, semver/tag decision,
+  package validation, exact-tag consumer pins, consumer lockfile/test follow-up, and
+  cross-repo checks for CLI/deploy behavior. Local path pins remain acceptable until the
+  repos are pushed and consumers move to git-tag pins.
 
 ## Operator context
 

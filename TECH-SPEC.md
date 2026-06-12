@@ -87,6 +87,9 @@ app = create_studio_app(
     `prepare` build) — switch to GitHub Packages if install friction appears.
 - Breaking change protocol: major bump + CHANGELOG entry listing consumers + open a TODO
   item in each affected app repo.
+- Pin-bump workflow: use `.github/pull_request_template.md` and
+  `docs/consumer-pin-bump.md` to record the version decision, matching package checks,
+  and consumer repo dependency/lockfile follow-up.
 
 ## Extraction sources (monorepo → module map)
 
