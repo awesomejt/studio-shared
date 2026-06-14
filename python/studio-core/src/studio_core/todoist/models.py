@@ -28,7 +28,7 @@ def make_connection_model(db):
             db.String(20), nullable=False, default="test", index=True
         )
         account_label = db.Column(db.String(255))
-        api_token = db.Column(db.Text)
+        api_token = db.Column(db.Text)  # plaintext fallback; prefer env var
         is_active = db.Column(db.Boolean, nullable=False, default=True)
         created_at = db.Column(
             db.DateTime(timezone=True), default=lambda: datetime.now(UTC)

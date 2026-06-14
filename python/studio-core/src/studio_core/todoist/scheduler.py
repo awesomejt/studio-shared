@@ -7,6 +7,14 @@ Config keys (all optional):
     TODOIST_RECONCILE_ENABLED     — bool, default False
     TODOIST_RECONCILE_INTERVAL_SECONDS — int, default 60
     TODOIST_RECONCILE_DRY_RUN     — bool, default False
+
+Worker constraint: start_scheduler() is called once per gunicorn worker
+process. Running with more than one worker (-w N, N > 1) therefore starts
+N concurrent reconcile loops against the same Todoist account. The
+Dockerfiles/k8s bases hard-code -w 1 to avoid this. If you ever raise
+worker count, gate the scheduler via an env var set on exactly one replica
+(e.g. TODOIST_RECONCILE_ENABLED=true only in a dedicated "scheduler"
+Deployment, TODOIST_RECONCILE_ENABLED=false everywhere else).
 """
 
 from __future__ import annotations

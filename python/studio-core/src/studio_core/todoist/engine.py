@@ -7,10 +7,13 @@ any domain-specific model.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol, runtime_checkable
+
+_log = logging.getLogger(__name__)
 
 from .client import TodoistApiError, TodoistClient
 
@@ -110,9 +113,19 @@ class TodoistEngine:
     ) -> str | None:
         if explicit_token:
             return explicit_token.strip()
+        env_token = self.get_env_token(environment)
+        if env_token:
+            return env_token
         if connection and connection.api_token:
+            _log.warning(
+                "org=%s env=%s: using plaintext api_token from DB; "
+                "prefer TODOIST_API_TOKEN_%s env var",
+                connection.organization,
+                environment,
+                environment.upper(),
+            )
             return connection.api_token
-        return self.get_env_token(environment) or None
+        return None
 
     @staticmethod
     def _utc_naive(value: datetime) -> datetime:
