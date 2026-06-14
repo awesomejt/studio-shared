@@ -58,8 +58,8 @@ def make_organization_model(db):
         key = db.Column(db.String(100), nullable=False, unique=True)
         display_name = db.Column(db.String(255), nullable=False)
         settings = db.Column(db.JSON, nullable=False, default=dict)
-        created_at = db.Column(db.DateTime, default=_utcnow)
-        updated_at = db.Column(db.DateTime, default=_utcnow, onupdate=_utcnow)
+        created_at = db.Column(db.DateTime(timezone=True), default=_utcnow)
+        updated_at = db.Column(db.DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 
         def __repr__(self) -> str:  # pragma: no cover - debug aid
             return f"<Organization {self.key!r}>"

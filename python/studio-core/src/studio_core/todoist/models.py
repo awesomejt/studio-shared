@@ -31,10 +31,10 @@ def make_connection_model(db):
         api_token = db.Column(db.Text)
         is_active = db.Column(db.Boolean, nullable=False, default=True)
         created_at = db.Column(
-            db.DateTime, default=lambda: datetime.now(UTC)
+            db.DateTime(timezone=True), default=lambda: datetime.now(UTC)
         )
         updated_at = db.Column(
-            db.DateTime,
+            db.DateTime(timezone=True),
             default=lambda: datetime.now(UTC),
             onupdate=lambda: datetime.now(UTC),
         )
@@ -68,14 +68,14 @@ def make_mapping_model(db, Connection):
         local_entity_id = db.Column(db.Integer, nullable=False, index=True)
         remote_entity_type = db.Column(db.String(50), nullable=False)
         remote_entity_id = db.Column(db.String(100), nullable=False, index=True)
-        last_synced_at = db.Column(db.DateTime)
-        last_local_version = db.Column(db.DateTime)
-        last_remote_version = db.Column(db.DateTime)
+        last_synced_at = db.Column(db.DateTime(timezone=True))
+        last_local_version = db.Column(db.DateTime(timezone=True))
+        last_remote_version = db.Column(db.DateTime(timezone=True))
         created_at = db.Column(
-            db.DateTime, default=lambda: datetime.now(UTC)
+            db.DateTime(timezone=True), default=lambda: datetime.now(UTC)
         )
         updated_at = db.Column(
-            db.DateTime,
+            db.DateTime(timezone=True),
             default=lambda: datetime.now(UTC),
             onupdate=lambda: datetime.now(UTC),
         )
@@ -99,14 +99,14 @@ def make_sync_state_model(db, Connection):
             index=True,
         )
         cursor = db.Column(db.Text)
-        last_pull_at = db.Column(db.DateTime)
-        last_push_at = db.Column(db.DateTime)
+        last_pull_at = db.Column(db.DateTime(timezone=True))
+        last_push_at = db.Column(db.DateTime(timezone=True))
         last_error = db.Column(db.Text)
         created_at = db.Column(
-            db.DateTime, default=lambda: datetime.now(UTC)
+            db.DateTime(timezone=True), default=lambda: datetime.now(UTC)
         )
         updated_at = db.Column(
-            db.DateTime,
+            db.DateTime(timezone=True),
             default=lambda: datetime.now(UTC),
             onupdate=lambda: datetime.now(UTC),
         )

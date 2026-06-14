@@ -35,7 +35,7 @@ def make_setting_model(db):
         key = db.Column(db.String(100), primary_key=True)
         value = db.Column(db.JSON, nullable=False)
         description = db.Column(db.Text)
-        updated_at = db.Column(db.DateTime, default=_utcnow, onupdate=_utcnow)
+        updated_at = db.Column(db.DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 
         def __repr__(self) -> str:  # pragma: no cover
             return f"<Setting {self.key!r}>"

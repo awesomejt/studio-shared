@@ -52,7 +52,7 @@ def make_audit_model(db):
         action = db.Column(db.String(50), nullable=False)
         actor = db.Column(db.String(100), nullable=False, default="system")
         changes = db.Column(db.JSON, nullable=False, default=dict)
-        created_at = db.Column(db.DateTime, default=_utcnow, index=True)
+        created_at = db.Column(db.DateTime(timezone=True), default=_utcnow, index=True)
 
         def __repr__(self) -> str:  # pragma: no cover
             return f"<AuditEvent {self.entity_type}:{self.entity_id} {self.action}>"

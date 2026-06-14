@@ -49,8 +49,8 @@ def make_todo_model(db, *, target_table: str, target_col: str, fk_attr: str):
         ),
         "title": db.Column(db.String(255), nullable=False),
         "is_completed": db.Column(db.Boolean, nullable=False, default=False),
-        "created_at": db.Column(db.DateTime, default=_utcnow),
-        "updated_at": db.Column(db.DateTime, default=_utcnow, onupdate=_utcnow),
+        "created_at": db.Column(db.DateTime(timezone=True), default=_utcnow),
+        "updated_at": db.Column(db.DateTime(timezone=True), default=_utcnow, onupdate=_utcnow),
         # stash FK attribute name so make_namespace can read it
         "_fk_attr": fk_attr,
     }
