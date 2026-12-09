@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from studio_core.orgs import make_organization_model, request_organization, slugify
+from studio_core.orgs import make_organization_model, request_organization, slugify, unique_slug
 
 
 @pytest.mark.parametrize(
@@ -50,3 +50,27 @@ def test_organization_model_factory_persists(app_db):
         assert org.display_name == "Acme Corp"
         assert org.settings == {"x": 1}
         assert org.created_at is not None
+
+
+def test_unique_slug_handles_collisions_and_exclude_id(app_db):
+    app, db = app_db
+
+    class Item(db.Model):
+        __tablename__ = "slug_test_items"
+        id = db.Column(db.Integer, primary_key=True)
+        org_id = db.Column(db.Integer, nullable=False)
+        slug = db.Column(db.String(100), nullable=False)
+
+    with app.app_context():
+        db.create_all()
+        first = Item(org_id=1, slug="hello-world")
+        db.session.add(first)
+        db.session.commit()
+
+        assert unique_slug(Item, "Hello World", scope_filters={"org_id": 1}) == "hello-world-1"
+        assert (
+            unique_slug(Item, "Hello World", scope_filters={"org_id": 1}, exclude_id=first.id)
+            == "hello-world"
+        )
+        assert unique_slug(Item, "Hello World", scope_filters={"org_id": 2}) == "hello-world"
+        assert unique_slug(Item, "!!!", scope_filters={"org_id": 1}, fallback="video") == "video"

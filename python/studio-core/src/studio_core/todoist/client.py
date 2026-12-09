@@ -1,4 +1,4 @@
-"""Todoist REST v2 HTTP client. Zero runtime dependencies outside the stdlib."""
+"""Todoist API v1 HTTP client. Zero runtime dependencies outside the stdlib."""
 
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ __all__ = ["TodoistApiError", "TodoistClient"]
 _RETRYABLE = frozenset({429, 500, 502, 503, 504})
 # Maximum number of retry attempts after the initial request fails.
 _MAX_RETRIES = 3
+# Upper bound (seconds) on Retry-After / backoff sleeps.
+_MAX_RETRY_DELAY = 60.0
 
 
 class TodoistApiError(Exception):
@@ -49,10 +51,13 @@ class TodoistClient:
                     return status, json.loads(raw) if raw else None
             except error.HTTPError as exc:
                 if exc.code in _RETRYABLE and attempt < _MAX_RETRIES:
-                    # Respect Retry-After for 429; exponential backoff for 5xx.
-                    retry_after = exc.headers.get("Retry-After")
-                    delay = float(retry_after) if retry_after else 2 ** attempt
-                    time.sleep(delay)
+                    # Respect Retry-After for 429 (bounded); exponential backoff for 5xx.
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    try:
+                        delay = float(retry_after) if retry_after else float(2 ** attempt)
+                    except (TypeError, ValueError):
+                        delay = float(2 ** attempt)
+                    time.sleep(max(0.0, min(delay, _MAX_RETRY_DELAY)))
                     continue
                 raw = exc.read().decode("utf-8") if exc.fp else ""
                 detail = raw
@@ -62,6 +67,13 @@ class TodoistClient:
                 except Exception:
                     pass
                 raise TodoistApiError(exc.code, detail) from None
+            except (error.URLError, TimeoutError) as exc:
+                if attempt < _MAX_RETRIES:
+                    delay = min(float(2 ** attempt), _MAX_RETRY_DELAY)
+                    time.sleep(delay)
+                    continue
+                detail = str(getattr(exc, "reason", exc))
+                raise TodoistApiError(0, detail) from None
 
     def list_projects(self) -> list[dict]:
         projects: list[dict] = []

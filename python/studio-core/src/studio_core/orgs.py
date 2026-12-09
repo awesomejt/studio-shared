@@ -14,7 +14,7 @@ from flask import request
 
 from .enums import DEFAULT_ORGANIZATION, normalize_org_key
 
-__all__ = ["slugify", "request_organization", "make_organization_model"]
+__all__ = ["slugify", "unique_slug", "request_organization", "make_organization_model"]
 
 
 def slugify(text: str) -> str:
@@ -25,6 +25,33 @@ def slugify(text: str) -> str:
     text = text.lower()
     text = re.sub(r"[^a-z0-9]+", "-", text)
     return text.strip("-")
+
+
+def unique_slug(
+    model,
+    title: str,
+    *,
+    scope_filters: dict | None = None,
+    exclude_id: int | None = None,
+    fallback: str = "item",
+) -> str:
+    """Return a slug unique for *model* within *scope_filters*.
+
+    Appends ``-1``, ``-2``, ... on collision. When updating an existing row,
+    pass ``exclude_id`` so the row doesn't collide with itself.
+    """
+    base = slugify(title) or fallback
+    filters = dict(scope_filters or {})
+    candidate = base
+    n = 1
+    while True:
+        q = model.query.filter_by(slug=candidate, **filters)
+        if exclude_id is not None:
+            q = q.filter(model.id != exclude_id)
+        if not q.first():
+            return candidate
+        candidate = f"{base}-{n}"
+        n += 1
 
 
 def request_organization() -> str:

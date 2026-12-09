@@ -226,6 +226,8 @@ class TodoistEngine:
                 last_synced_at=now,
                 last_local_version=now,
             ))
+            # Commit per created mapping so a mid-loop API failure doesn't orphan remote entities.
+            self.db.session.commit()
             details.append({
                 "entity_type": entity_type,
                 "entity_id": entity_id,
@@ -393,6 +395,8 @@ class TodoistEngine:
                         last_local_version=todo.updated_at,
                     )
                     self.db.session.add(mapping)
+                    # Commit immediately so a mid-loop API failure doesn't duplicate on retry.
+                    self.db.session.commit()
                 continue
 
             # R1: skip todos that haven't changed since last sync

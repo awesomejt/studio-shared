@@ -22,6 +22,8 @@ from __future__ import annotations
 import threading
 from datetime import UTC, datetime
 
+from ..app_factory import to_bool
+
 __all__ = ["start_scheduler", "stop_scheduler"]
 
 _lock = threading.Lock()
@@ -29,16 +31,8 @@ _thread: threading.Thread | None = None
 _stop_event = threading.Event()
 
 
-def _to_bool(value, default: bool = False) -> bool:
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in ("1", "true", "yes", "on")
-
-
 def _should_start(app) -> bool:
-    if not _to_bool(app.config.get("TODOIST_RECONCILE_ENABLED"), default=False):
+    if not to_bool(app.config.get("TODOIST_RECONCILE_ENABLED"), default=False):
         return False
     import os
     if app.debug:
@@ -62,7 +56,7 @@ def start_scheduler(app, engine) -> bool:
         _stop_event.clear()
 
         interval = int(app.config.get("TODOIST_RECONCILE_INTERVAL_SECONDS", 60))
-        dry_run = _to_bool(app.config.get("TODOIST_RECONCILE_DRY_RUN"), default=False)
+        dry_run = to_bool(app.config.get("TODOIST_RECONCILE_DRY_RUN"), default=False)
 
         def _run_loop() -> None:
             app.logger.info(

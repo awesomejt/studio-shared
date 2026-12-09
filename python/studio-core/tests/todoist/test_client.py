@@ -184,3 +184,48 @@ def test_list_sections_accepts_legacy_list_response():
         mock_open.return_value = _fake_response([{"id": "s1"}])
         result = client.list_sections("proj1")
     assert result == [{"id": "s1"}]
+
+
+# ---------------------------------------------------------------------------
+# Transport errors & Retry-After cap (N2)
+# ---------------------------------------------------------------------------
+
+def test_retries_urlerror_then_succeeds():
+    from urllib import error as url_error
+
+    client = TodoistClient("token")
+    with patch(
+        "studio_core.todoist.client.request.urlopen",
+        side_effect=[url_error.URLError("connection reset"), _fake_response([])],
+    ) as mock_open:
+        with patch("studio_core.todoist.client.time.sleep") as mock_sleep:
+            result = client.list_projects()
+    assert result == []
+    assert mock_open.call_count == 2
+    mock_sleep.assert_called_once()
+
+
+def test_urlerror_exhaustion_raises_todoist_api_error():
+    from urllib import error as url_error
+
+    client = TodoistClient("token")
+    with patch(
+        "studio_core.todoist.client.request.urlopen",
+        side_effect=url_error.URLError("DNS lookup failed"),
+    ):
+        with patch("studio_core.todoist.client.time.sleep"):
+            with pytest.raises(TodoistApiError) as exc_info:
+                client.list_projects()
+    assert exc_info.value.status == 0
+    assert "DNS lookup failed" in exc_info.value.detail
+
+
+def test_retry_after_header_is_capped():
+    client = TodoistClient("token")
+    with patch(
+        "studio_core.todoist.client.request.urlopen",
+        side_effect=[_http_error(429, retry_after="9999"), _fake_response([])],
+    ):
+        with patch("studio_core.todoist.client.time.sleep") as mock_sleep:
+            client.list_projects()
+    mock_sleep.assert_called_once_with(60.0)

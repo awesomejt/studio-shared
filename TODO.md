@@ -50,10 +50,10 @@
 
 ## Review follow-ups (2026-07-12, see ../REPORT.md)
 - [x] Lint: E402 in todoist/engine.py — `_log` moved below imports
-- [ ] Client: wrap URLError/timeouts in TodoistApiError (or retry them) — transport errors bypass the typed handling; cap Retry-After sleep
-- [ ] Client: docstring says "REST v2" but targets the unified /api/v1 API — update comment
-- [ ] Engine: sync()/map_* commit only at loop end — mid-loop Todoist failure leaves created remote tasks without committed mappings (duplicates on retry); consider per-item commit
+- [x] Client: wrap URLError/timeouts in TodoistApiError (with retry) and cap Retry-After sleep at 60s
+- [x] Client: updated docstring to Todoist API v1
+- [x] Engine: sync()/map_* commit per created mapping to prevent duplicates on mid-loop API failure
 - [x] CI: add ui-core job (typecheck/vitest/build) to ci.yaml
-- [ ] Q4 leftover: scheduler.py still has a private _to_bool; use studio_core config helper
-- [ ] Q2 (June, still open): provide a shared `unique_slug` helper in studio-core — apps carry 6 near-identical copies
+- [x] Q4 leftover: scheduler.py now uses shared studio_core.app_factory.to_bool
+- [x] Q2: added shared `unique_slug` helper in studio_core.orgs and adopted across all 3 apps
 - [ ] S2 (June, still open): stop storing api_token plaintext (env-only tokens, or encrypt at rest)
