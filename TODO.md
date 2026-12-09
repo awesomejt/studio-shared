@@ -38,12 +38,22 @@
 ## Review follow-ups (2026-06-12, see ../REPORT.md)
 - [x] Engine: change detection in sync() — compare todo.updated_at vs mapping.last_local_version; skip unchanged (2026-06-12)
 - [x] Client: typed TodoistApiError(status, detail); replace "404" string-matching in reconcile() (2026-06-12)
-- [ ] Client: bounded retry/backoff for 429/5xx; paginate list_sections like list_projects
+- [x] Client: bounded retry/backoff for 429/5xx; paginate list_sections like list_projects (2026-06-14)
 - [x] Engine: do not touch sync_state in dry-run (phantom session writes) (2026-06-12)
 - [x] Engine: collapse map_projects/map_sections/map_tasks (+ get_*_id) into shared helpers (2026-06-12)
 - [x] Models: unique constraint on integration_mappings + per-app migration 0003 (2026-06-12)
 - [x] Public normalize_env() (2026-06-12)
 - [x] Export shared to_bool(); drop per-app _is_truthy copies (2026-06-12)
 - [x] Security: generic error bodies on /healthz + Todoist 502s (2026-06-12)
-- [ ] Security: stop storing api_token plaintext (env-only tokens, or encrypt at rest)
-- [ ] ui-core: component tests for TodoPanel / AssetProgress / DetailLayout
+- [~] Security: stop storing api_token plaintext — mitigated 2026-06-14 (env tokens preferred, warning logged); column removal/encryption carried to 2026-07-12 section
+- [x] ui-core: component tests for TodoPanel / AssetProgress / DetailLayout (2026-06-14)
+
+## Review follow-ups (2026-07-12, see ../REPORT.md)
+- [ ] Lint: E402 in todoist/engine.py — `_log` assignment sits above the client import; `ruff check` currently fails
+- [ ] Client: wrap URLError/timeouts in TodoistApiError (or retry them) — transport errors bypass the typed handling; cap Retry-After sleep
+- [ ] Client: docstring says "REST v2" but targets the unified /api/v1 API — update comment
+- [ ] Engine: sync()/map_* commit only at loop end — mid-loop Todoist failure leaves created remote tasks without committed mappings (duplicates on retry); consider per-item commit
+- [ ] CI: add ui-core job (lint/typecheck/vitest) to ci.yaml — TS package landed, workflow comment is stale
+- [ ] Q4 leftover: scheduler.py still has a private _to_bool; use studio_core config helper
+- [ ] Q2 (June, still open): provide a shared `unique_slug` helper in studio-core — apps carry 6 near-identical copies
+- [ ] S2 (June, still open): stop storing api_token plaintext (env-only tokens, or encrypt at rest)
