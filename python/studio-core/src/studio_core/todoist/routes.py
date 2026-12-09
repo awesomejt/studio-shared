@@ -64,9 +64,13 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
         )
         @ns.marshal_with(status_model)
         def get(self):
-            org = (request.args.get("organization") or "").strip()
+            org = (
+                request.args.get("organization")
+                or request.headers.get("X-Organization")
+                or ""
+            ).strip()
             if not org:
-                ns.abort(400, "organization query parameter is required")
+                ns.abort(400, "organization query parameter or X-Organization header is required")
             try:
                 env = engine.normalize_env(request.args.get("environment"))
                 return engine.status(org, env), 200
@@ -78,7 +82,9 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
         @ns.expect(connect_req)
         def post(self):
             data = request.get_json() or {}
-            org = (data.get("organization") or "").strip()
+            org = (
+                data.get("organization") or request.headers.get("X-Organization") or ""
+            ).strip()
             if not org:
                 ns.abort(400, "organization is required")
             try:
@@ -100,7 +106,9 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
         @ns.expect(connect_req)
         def post(self):
             data = request.get_json() or {}
-            org = (data.get("organization") or "").strip()
+            org = (
+                data.get("organization") or request.headers.get("X-Organization") or ""
+            ).strip()
             if not org:
                 ns.abort(400, "organization is required")
             try:
@@ -114,7 +122,9 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
         @ns.expect(sync_req)
         def post(self):
             data = request.get_json() or {}
-            org = (data.get("organization") or "").strip()
+            org = (
+                data.get("organization") or request.headers.get("X-Organization") or ""
+            ).strip()
             if not org:
                 ns.abort(400, "organization is required")
             try:
@@ -135,7 +145,9 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
         @ns.expect(sync_req)
         def post(self):
             data = request.get_json() or {}
-            org = (data.get("organization") or "").strip()
+            org = (
+                data.get("organization") or request.headers.get("X-Organization") or ""
+            ).strip()
             if not org:
                 ns.abort(400, "organization is required")
             try:
@@ -174,7 +186,9 @@ def make_namespace(engine, *, path: str = "/integrations/todoist") -> Namespace:
         def post(self):
             """Create Todoist projects for unmapped entities (e.g. courses)."""
             data = request.get_json() or {}
-            org = (data.get("organization") or "").strip()
+            org = (
+                data.get("organization") or request.headers.get("X-Organization") or ""
+            ).strip()
             if not org:
                 ns.abort(400, "organization is required")
             entities = data.get("entities")

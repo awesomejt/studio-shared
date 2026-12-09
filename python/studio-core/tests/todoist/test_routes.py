@@ -73,6 +73,18 @@ def test_status_returns_not_connected(todoist_client):
     assert data["connected"] is False
 
 
+def test_status_accepts_x_organization_header(todoist_client):
+    client, engine, app = todoist_client
+    resp = client.get(
+        "/api/integrations/todoist/status",
+        headers={"X-Organization": "header-org"},
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["connected"] is False
+    assert data["organization"] == "header-org"
+
+
 def test_connect_success(todoist_client):
     client, engine, app = todoist_client
     with patch.object(TodoistClient, "list_projects", return_value=[{"id": "p1"}]):
