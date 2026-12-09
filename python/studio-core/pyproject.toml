@@ -3,7 +3,7 @@ name = "studio-core"
 version = "0.1.0"
 description = "Shared subsystems and canonical vocabulary for Creator Studio apps."
 authors = [{ name = "Jason Taylor" }]
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 readme = "README.md"
 dependencies = [
     "flask>=3.0",

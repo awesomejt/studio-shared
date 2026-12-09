@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol, runtime_checkable
 
-_log = logging.getLogger(__name__)
-
 from .client import TodoistApiError, TodoistClient
+
+_log = logging.getLogger(__name__)
 
 __all__ = ["TodoProxy", "TodoSource", "TodoistEngine"]
 

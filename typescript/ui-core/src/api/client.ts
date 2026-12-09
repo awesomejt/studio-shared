@@ -94,11 +94,12 @@ export type StudioApiClient = ReturnType<typeof createApiClient>;
 
 /** Resolve org from localStorage keys the monorepo used, or a VITE env var. */
 export function resolveOrganizationFromEnv(): string {
-  if (typeof window !== 'undefined') {
+  const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
+  if (storage && typeof storage.getItem === 'function') {
     const stored =
-      localStorage.getItem('organization-id') ??
-      localStorage.getItem('organization-name') ??
-      localStorage.getItem('organization') ??
+      storage.getItem('organization-id') ??
+      storage.getItem('organization-name') ??
+      storage.getItem('organization') ??
       '';
     if (stored.trim()) return stored.trim().toLowerCase();
   }
