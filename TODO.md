@@ -49,11 +49,11 @@
 - [x] ui-core: component tests for TodoPanel / AssetProgress / DetailLayout (2026-06-14)
 
 ## Review follow-ups (2026-07-12, see ../REPORT.md)
-- [ ] Lint: E402 in todoist/engine.py — `_log` assignment sits above the client import; `ruff check` currently fails
+- [x] Lint: E402 in todoist/engine.py — `_log` moved below imports
 - [ ] Client: wrap URLError/timeouts in TodoistApiError (or retry them) — transport errors bypass the typed handling; cap Retry-After sleep
 - [ ] Client: docstring says "REST v2" but targets the unified /api/v1 API — update comment
 - [ ] Engine: sync()/map_* commit only at loop end — mid-loop Todoist failure leaves created remote tasks without committed mappings (duplicates on retry); consider per-item commit
-- [ ] CI: add ui-core job (lint/typecheck/vitest) to ci.yaml — TS package landed, workflow comment is stale
+- [x] CI: add ui-core job (typecheck/vitest/build) to ci.yaml
 - [ ] Q4 leftover: scheduler.py still has a private _to_bool; use studio_core config helper
 - [ ] Q2 (June, still open): provide a shared `unique_slug` helper in studio-core — apps carry 6 near-identical copies
 - [ ] S2 (June, still open): stop storing api_token plaintext (env-only tokens, or encrypt at rest)

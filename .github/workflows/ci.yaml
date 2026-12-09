@@ -4,22 +4,47 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   python-core:
+    name: studio-core (Python)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: python/studio-core
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
       - name: Install uv
         uses: astral-sh/setup-uv@v5
       - name: Sync
-        run: uv sync
+        run: uv sync --frozen
       - name: Lint
         run: uv run ruff check .
       - name: Test
-        run: uv run pytest
+        run: uv run pytest -q
 
-  # ui-core job is added when the TypeScript package lands (TODO Phase 3).
+  ui-core:
+    name: "@studio/ui-core (TypeScript)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: typescript/ui-core
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
